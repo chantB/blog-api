@@ -3,6 +3,7 @@ package com.chantboyadjian.blog.service;
 import com.chantboyadjian.blog.dto.ArticleResponseDTO;
 import com.chantboyadjian.blog.dto.CreateArticleRequestDTO;
 import com.chantboyadjian.blog.entity.Article;
+import com.chantboyadjian.blog.mapper.ArticleMapper;
 import com.chantboyadjian.blog.repository.ArticleRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -12,12 +13,14 @@ import java.text.Normalizer;
 import java.util.Locale;
 
 @Service
-public class ArticleService {
+public class CreateArticleService {
 
         private final ArticleRepository repository;
+        private final ArticleMapper mapper;
 
-        public ArticleService(ArticleRepository repository) {
+        public CreateArticleService(ArticleRepository repository, ArticleMapper mapper) {
                 this.repository = repository;
+                this.mapper = mapper;
         }
 
         public ArticleResponseDTO create(CreateArticleRequestDTO request) {
@@ -39,13 +42,7 @@ public class ArticleService {
                                 request.coverAlt(),
                                 request.content()));
 
-                return toResponse(saved);
-        }
-
-        private ArticleResponseDTO toResponse(Article a) {
-                return new ArticleResponseDTO(
-                                a.getId(), a.getSlug(), a.getTitle(), a.getSummary(), a.getTopic(),
-                                a.getPublishedAt(), a.getCoverImage(), a.getCoverAlt(), a.getContentMd());
+                return mapper.toResponse(saved);
         }
 
         private String slugify(String text) {
